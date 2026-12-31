@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bored pile analysis dashboard</title>
+<meta name="claude:search" content="Bored pile parametric and sensitivity analysis dashboard for IKRAM WORKS SDN. BHD. Engineers change SPT N, undrained shear strength, diameter, load and factor of safety and see required pile length, shaft and base resistance respond in live charts, a tornado chart, scenario comparison and a 3D pile model, and can ask Claude questions in a chat box. Covers the Meyerhof SPT and Reese and O'Neill alpha methods. Navy, white and cyan engineering interface.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <img src="assets/logo.png" alt="IKRAM WORKS SDN BHD" width="908" height="188">
+  <p>Bored Pile Parametric &amp; Sensitivity Analysis Dashboard</p>
+</header>
+<nav aria-label="Sections"><div class="navin">
+  <a href="#overview">Overview</a><a href="#meyerhof">Meyerhof Analysis</a><a href="#reese-oneill">Reese &amp; O’Neill Analysis</a><a href="#sensitivity">Sensitivity Analysis</a><a href="#scenarios">Scenario Comparison</a><a href="#insights">Engineering Insights</a><a href="#methodology">Methodology &amp; References</a>
+</div></nav>
+
+<main>
+<section id="p-overview" class="page">
+  <div class="hero"><div class="wrap herogrid">
+    <div class="herotext">
+      <h1 id="hero-h"></h1>
+      <p id="hero-p"></p>
+      <div class="heroslide"><label for="hero-r" id="hero-l"></label><input type="range" id="hero-r"><output id="hero-v"></output></div>
+      <div class="heroslide"><label for="hero-q">Applied load (Q)</label><input type="range" id="hero-q"><output id="hero-qv"></output></div>
+      <dl id="hero-k"></dl>
+      <div class="acts"><a class="btn solid" href="#meyerhof">Open Meyerhof analysis</a><a class="btn line" href="#reese-oneill">Open Reese &amp; O’Neill analysis</a></div>
+    </div>
+    <div class="slot" data-slot="overview"></div>
+  </div></div>
+  <div class="wrap">
+    <form id="ask-bar" hidden><label for="ask-bar-q">Ask anything about bored piles or this dashboard</label><input id="ask-bar-q" autocomplete="off" maxlength="2000" placeholder="Contoh: kenapa pile jadi pendek bila N naik?"><button class="btn solid2">Ask Claude</button></form>
+    <h2>Stronger ground shortens the pile, with diminishing returns</h2>
+    <div class="two"><div id="ov-mey"></div><div id="ov-reo"></div></div>
+    <h2>What controls the required length</h2>
+    <p class="lead">Change in required length when each parameter moves by ±20% on its own, about the current design in each module.</p>
+    <div class="two" id="ov-rank"></div>
+    <div class="valid" id="ov-valid"></div>
+  </div>
+</section>
+
+<section id="p-meyerhof" class="page" data-m="mey" hidden></section>
+<section id="p-reese-oneill" class="page" data-m="reo" hidden></section>
+
+<section id="p-sensitivity" class="page" hidden><div class="wrap">
+  <div class="phead"><div><h1>Sensitivity analysis</h1><p id="se-about"></p></div><div class="acts"><button type="button" class="btn line2" data-csv="sens">Export CSV</button></div></div>
+  <div class="filters"><div class="seg" data-seg="m" role="group" aria-label="Method"></div>
+    <label>Output<select id="se-out"></select></label>
+    <div class="seg" data-seg="pct" role="group" aria-label="Variation"></div></div>
+<p class="help" id="se-help"></p>
+  <h2 id="se-h"></h2>
+  <div class="legend"><span><i class="sw" style="background:#0aa0b8"></i><b id="se-lo"></b></span><span><i class="sw" style="background:#12355f"></i><b id="se-hi"></b></span></div>
+  <div id="se-tor" class="tor"></div>
+  <p id="se-note" class="lead"></p>
+  <h2>Change in output at every variation level</h2>
+  <div class="scroll"><table id="se-tab" class="heat"></table></div>
+  <p class="small">Each figure is a full recalculation with one parameter changed and the rest held at the current design. Rank follows the total swing at the selected variation.</p>
+</div></section>
+
+<section id="p-scenarios" class="page" hidden><div class="wrap">
+  <div class="phead"><div><h1>Scenario comparison</h1><p>Edit any value to test it. Resistances are at the pile length provided; required length is solved for the applied load.</p></div><div class="acts"><button type="button" class="btn line2" data-csv="scen">Export CSV</button><button type="button" class="btn line2" id="sc-reset">Reset scenarios</button></div></div>
+  <div class="filters"><div class="seg" data-seg="m" role="group" aria-label="Method"></div><label class="chk" id="sc-splitl"><input type="checkbox" id="sc-split"> Separate shaft and base N</label></div>
+<p class="help" id="sc-help"></p>
+  <h2 id="sc-h"></h2>
+  <div id="sc-bars" class="bars"></div>
+  <div class="scgrid"><div><h2>Scenario inputs</h2><div id="sc-in" class="scin"></div>
+    <h2>Saved scenarios</h2><div id="sc-lib"></div></div>
+    <div><h2>Pile geometry side by side</h2><div class="slot dark" data-slot="scenarios"></div></div></div>
+</div></section>
+
+<section id="p-insights" class="page" hidden><div class="wrap">
+  <div class="phead"><div><h1>Engineering insights</h1><p>Every statement below is written from the current calculated results and changes with them.</p></div><div class="acts"><button type="button" class="btn line2" data-csv="ins">Export CSV</button></div></div>
+  <div class="filters"><div class="seg" data-seg="m" role="group" aria-label="Method"></div></div>
+  <p class="help"><b>What this page is for.</b> It turns the numbers into sentences you can use in a report or a presentation. If you only need a pile length, the analysis pages are enough. Read this page before trusting that length: it shows how much safety is lost if the soil is weaker than assumed, and how much the design depends on the base.</p>
+  <div id="in-list" class="ins"></div>
+  <h2>Diameter and concrete volume</h2>
+  <div class="two"><div id="in-c1"></div><div id="in-c2"></div></div>
+</div></section>
+
+<section id="p-methodology" class="page" hidden><div class="wrap">
+  <div class="phead"><div><h1>Methodology and references</h1><p>The equations, coefficients and historical assumptions behind every result, and where they stop being valid.</p></div><div class="acts"><button type="button" class="btn line2" data-csv="val">Export validation CSV</button></div></div>
+  <div class="two eqs">
+    <div><h2>Meyerhof method (SPT-based)</h2>
+      <p class="eq"><i>Q</i><sub>s</sub> = <i>K</i><sub>s</sub> × <i>N</i> × π<i>DL</i></p><p class="eq"><i>Q</i><sub>b</sub> = <i>K</i><sub>b</sub> × <i>N</i> × π<i>D</i>² / 4</p><p class="eq"><i>Q</i><sub>ult</sub> = <i>Q</i><sub>s</sub> + <i>Q</i><sub>b</sub>, &ensp;<i>Q</i><sub>allow</sub> = <i>Q</i><sub>ult</sub> / FOS</p>
+      <p>Setting <i>Q</i><sub>allow</sub> equal to the applied load and using one <i>N</i> gives the required length:</p>
+      <p class="eq"><i>L</i> = FOS × <i>Q</i> / (<i>K</i><sub>s</sub><i>N</i>π<i>D</i>) − <i>K</i><sub>b</sub><i>D</i> / (4<i>K</i><sub>s</sub>)</p>
+      <p>The advanced option uses separate representative values, <i>N</i><sub>s</sub> along the shaft and <i>N</i><sub>b</sub> near the toe.</p></div>
+    <div><h2>Reese &amp; O’Neill method (alpha)</h2>
+      <p class="eq"><i>f</i><sub>s</sub> = α<i>S</i><sub>u</sub>, &ensp;<i>L</i><sub>c</sub> = <i>L</i> − 1.5 − <i>D</i>, &ensp;<i>Q</i><sub>s</sub> = <i>f</i><sub>s</sub> × π<i>DL</i><sub>c</sub></p><p class="eq"><i>N</i><sub>c</sub> = min(9, 6[1 + 0.2(<i>Z</i> / <i>D</i>)])</p><p class="eq"><i>Q</i><sub>b</sub> = <i>N</i><sub>c</sub> × <i>S</i><sub>u</sub> × π<i>D</i>² / 4</p>
+      <p>The adhesion factor is derived from strength:</p>
+      <p class="eq">α = 0.55 &ensp;for <i>S</i><sub>u</sub>/<i>P</i><sub>a</sub> ≤ 1.5</p><p class="eq">α = 0.55 − 0.1(<i>S</i><sub>u</sub>/<i>P</i><sub>a</sub> − 1.5) &ensp;for 1.5 to 2.5</p>
+      <p>Required length is solved numerically because <i>N</i><sub>c</sub> depends on depth when <i>Z</i> = <i>L</i>. <i>N</i><sub>c</sub> reaches its limit of 9 at <i>Z</i>/<i>D</i> = 2.5.</p></div>
+  </div>
+  <h2>Validation against the worked example</h2>
+  <p class="lead">Allowable capacity 1,200 kN, <i>D</i> = 0.8 m, <i>S</i><sub>u</sub> = 100 kPa, <i>P</i><sub>a</sub> = 100 kPa, FOS = 2.5, <i>Z</i> = <i>L</i>. Calculated live by the same engine that drives the dashboard.</p>
+  <table id="me-val" class="stack"></table>
+  <h2>Historical assumptions</h2>
+  <p class="lead">These are conventions of particular published methods. They are not universal design requirements, and a project code or the engineer of record may require something different.</p>
+  <table class="stack"><thead><tr><th>Assumption</th><th>Where it comes from</th><th>What to watch</th></tr></thead><tbody>
+    <tr><td>Top 1.5 m of shaft ignored</td><td>FHWA drilled shaft procedures for clay (5 ft), reflecting seasonal moisture change and disturbance near the surface.</td><td>Deeper exclusion may be needed for fill, soft surface soil, scour or negative skin friction.</td></tr>
+    <tr><td>Bottom one diameter of shaft ignored</td><td>The same FHWA procedures, attributed to work by Ellison et al. (1971) on interaction between base and shaft.</td><td>Later manuals revisited this. Check the edition your project adopts.</td></tr>
+    <tr><td>α = 0.55, falling to 0.45</td><td>O’Neill and Reese (1999), as a function of S<sub>u</sub>/P<sub>a</sub>.</td><td>Valid to S<sub>u</sub>/P<sub>a</sub> = 2.5. Stronger material is an intermediate geomaterial or rock.</td></tr>
+    <tr><td>N<sub>c</sub> limited to 9</td><td>Classical deep-foundation bearing capacity in undrained clay.</td><td>Reese et al. (2006) tabulate lower values in softer clay: about 6.5 at 25 kPa and 8.0 at 50 kPa.</td></tr>
+    <tr><td>Homogeneous cohesive soil, Z = L</td><td>Adopted in the worked example.</td><td>Layered ground needs a layer-by-layer calculation, which this tool does not do.</td></tr>
+    <tr><td>One global factor of safety</td><td>Traditional working stress design.</td><td>Malaysian practice also checks partial factors (1.5 shaft, 3.0 base) and takes the lower capacity. LRFD and Eurocode 7 use different formats.</td></tr>
+  </tbody></table>
+  <h2>JKR safety factors</h2>
+  <p>JKR publishes design criteria, not a standard pile to compare against, so “baseline” on this dashboard only means your own starting design. The JKR criteria appear instead as a check on each analysis page, using a factor of 2.0 on shaft resistance and 3.0 on base resistance:</p>
+  <p class="eq"><i>Q</i><sub>allow</sub> = <i>Q</i><sub>s</sub> / 2.0 + <i>Q</i><sub>b</sub> / 3.0</p>
+  <p class="small">Factors as given in the JKR Geotechnical Engineering Handbook, which also lists unit shaft resistance of 1.7N for silt and 2N for sand. These were read from an online excerpt, not the official copy, so confirm them against the edition your project uses. The main results keep the single global factor of safety.</p>
+  <h2>Empirical SPT coefficients</h2>
+  <p class="lead">The equations need K<sub>s</sub> and K<sub>b</sub>, and published values vary widely. The starting values here, K<sub>s</sub> = 2 and K<sub>b</sub> = 30 kPa per blow, are illustrative choices from the ranges below, not recommendations. Confirm them with instrumented load tests.</p>
+  <table class="stack"><thead><tr><th>Source</th><th>Shaft, K<sub>s</sub></th><th>Base, K<sub>b</sub></th><th>Conditions</th></tr></thead><tbody>
+    <tr><td>Chang &amp; Broms (1991)</td><td>2</td><td>30 to 45</td><td>Bored piles, residual soils in Singapore, N below 150</td></tr>
+    <tr><td>Tan et al. (1998)</td><td>2.6</td><td>7 to 10</td><td>13 instrumented bored piles, residual soils; f<sub>s</sub> capped at 200 kPa; low base values linked to soft toe</td></tr>
+    <tr><td>Toh et al. (1989)</td><td>5 at N = 20, falling to 1.5 at N = 220</td><td>27 to 60</td><td>Base values from two piles tested to failure</td></tr>
+  </tbody></table>
+  <p class="small">Values as summarised in Gue, Tan and Liew (2003). Meyerhof’s 1976 paper correlates SPT with pile resistance mainly for piles in granular soil; the form of the equation is his, while the coefficients above are later calibrations for bored piles.</p>
+  <h2>Limitations</h2>
+  <ul class="cols"><li>Single vertical pile under axial compression in uniform ground.</li><li>No settlement, group effect, uplift, lateral load or negative skin friction.</li><li>No structural check of the pile section or reinforcement.</li><li>Pile self-weight is not added to the applied load.</li><li>Linear in N, with no cap on unit resistance; a flag appears above 200 kPa.</li><li>Sensitivity is one parameter at a time, so correlated ground parameters are not captured.</li><li>Construction effects such as drilling fluid, base cleaning and delay before concreting are not modelled.</li><li>In Malaysian practice, base resistance is often ignored unless base cleaning is assured. Set K<sub>b</sub> = 0 to test this.</li></ul>
+  <h2>References</h2>
+  <ol class="refs">
+    <li>Meyerhof, G.G. (1976). Bearing capacity and settlement of pile foundations. Journal of the Geotechnical Engineering Division, ASCE, 102(GT3), 197–228.</li>
+    <li>Reese, L.C. and O’Neill, M.W. (1988). Drilled Shafts: Construction Procedures and Design Methods. FHWA-HI-88-042.</li>
+    <li>O’Neill, M.W. and Reese, L.C. (1999). Drilled Shafts: Construction Procedures and Design Methods. FHWA-IF-99-025.</li>
+    <li>Brown, D.A., Turner, J.P. and Castelli, R.J. (2010). Drilled Shafts: Construction Procedures and LRFD Design Methods. FHWA-NHI-10-016.</li>
+    <li><a href="https://gnpgroup.com.my/wp-content/uploads/Publication/2003_02.pdf">Gue, S.S., Tan, Y.C. and Liew, S.S. (2003). A Brief Guide to Design of Bored Piles under Axial Compression: A Malaysian Approach.</a></li>
+    <li><a href="https://ph04.tci-thaijo.org/index.php/SUJST/article/view/1869">Performance of Instrumented Bored Pile in Kenny Hill Formation. SUJST.</a></li>
+    <li><a href="https://www.scribd.com/document/790224081/Jkr-Handbook-Geotechnical">Public Works Department Malaysia (JKR). Geotechnical Engineering Handbook.</a></li>
+    <li><a href="https://oercollective.caul.edu.au/fundamentals-of-foundation-engineering/?p=1768">Fundamentals of Foundation Engineering, section 6.14 (α relation and N<sub>c</sub> values after O’Neill and Reese 1999 and Reese et al. 2006).</a></li>
+  </ol>
+</div></section>
+</main>
+
+<button type="button" id="ask-open" class="btn" hidden>Ask about bored piles</button>
+<aside id="ask" role="dialog" aria-labelledby="ask-t" hidden>
+  <div class="askh"><h2 id="ask-t">Ask about bored piles</h2><button type="button" id="ask-clear" hidden>Clear</button><button type="button" id="ask-close">Close</button></div>
+  <div id="ask-log" aria-live="polite"></div>
+  <p id="ask-msg" class="err" role="alert"></p>
+  <form id="ask-f"><textarea id="ask-q" rows="2" maxlength="4000" aria-label="Your question" placeholder="Type your question"></textarea><button class="btn solid2" id="ask-send">Send</button><button type="button" class="btn line2" id="ask-stop" hidden>Stop</button></form>
+  <p class="askn">Answered by Claude on your own Claude account, using the values on this dashboard. Claude can be wrong, so check before using an answer in a design.</p>
+</aside>
+
+<footer><div class="wrap"><p><b>Preliminary engineering analysis only.</b> This dashboard does not replace site investigation, load testing or design by a qualified engineer. All results must be verified by a professional engineer before any construction use.</p><p>IKRAM WORKS SDN. BHD.</p></div></footer>
+
+<dialog id="dlg"><form id="dlg-f"><h2>Save current scenario</h2><label>Save to<select id="dlg-to"><option value="A">Modified Scenario A</option><option value="B">Modified Scenario B</option><option value="base">Baseline Scenario</option><option value="lib">Saved scenarios list</option></select></label><label id="dlg-nl">Name<input id="dlg-n" maxlength="60" autocomplete="off"></label><p class="err" id="dlg-e" role="alert"></p><div class="acts"><button class="btn solid2">Save</button><button type="button" class="btn line2" id="dlg-x">Cancel</button></div></form></dialog>
+<div id="toast" role="status" hidden></div>
+
+<script src="js/engine.js"></script>
+<script src="js/charts.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="js/viewer3d.js"></script>
+<script src="js/app.js"></script>
+<script src="js/ask.js"></script>
+</body>
+</html>
